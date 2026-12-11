@@ -51,7 +51,6 @@ a {
   z-index: 1;
   max-width: var(--project-details-width);
   overflow-wrap: anywhere;
-  background: #fdfdfd;
 }
 
 .project-details p {
