@@ -924,7 +924,7 @@ function drawChecker(x, y, w, h, tile) {
 }
 
 function mousePressed(event) {
-  if (event?.target?.closest?.('.research-icon')) return;
+  if (event?.target?.closest?.('.project-links')) return;
 
   dragging = true;
   startX = mouseX;

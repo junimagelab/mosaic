@@ -35,11 +35,23 @@ a {
 }
 
 .notes-header {
+  --project-details-width: calc((100% - var(--gutter)) / 4 - var(--gutter));
   margin-bottom: 36px;
 }
 
 .project-details {
   grid-column: 1 / span 3;
+  padding-top: 20px;
+}
+
+.project-details > a {
+  position: fixed;
+  top: var(--gutter);
+  left: var(--gutter);
+  z-index: 1;
+  max-width: var(--project-details-width);
+  overflow-wrap: anywhere;
+  background: #fdfdfd;
 }
 
 .project-details p {
@@ -201,6 +213,10 @@ figcaption {
 }
 
 @media (max-width: 1000px) {
+  .notes-header {
+    --project-details-width: calc((100% - var(--gutter)) / 3 - var(--gutter));
+  }
+
   .notes-section h2 {
     grid-column: 1 / span 4;
   }
@@ -224,6 +240,10 @@ figcaption {
 }
 
 @media (max-width: 640px) {
+  .notes-header {
+    --project-details-width: calc(100% - 2 * var(--gutter));
+  }
+
   body {
     padding-bottom: 36px;
   }

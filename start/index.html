@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legibility? · Dressing Letterforms?</title>
+  <style>
+    body {
+      margin: 0;
+      background: #fcfcfc;
+      color: #000;
+      font: clamp(0.7875rem, 0.861vw, 1.225rem)/1.2 Arial, Helvetica, sans-serif;
+    }
+
+    nav {
+      position: relative;
+      box-sizing: border-box;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      padding: 6px;
+      text-align: center;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    nav[data-animated] a {
+      position: absolute;
+      top: 0;
+      left: 0;
+      white-space: nowrap;
+    }
+
+    a:hover,
+    a:focus-visible {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Projects">
+    <a href="https://junimagelab.github.io/pattern/">Legibility?</a>
+    <a href="../">Dressing Letterforms?</a>
+  </nav>
+  <script>
+    const nav = document.querySelector('nav');
+    const [legibility, dressing] = nav.querySelectorAll('a');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pixelsPerSecond = 72;
+    let track;
+    let frame;
+    let lastTime;
+    let progress = 0;
+
+    function measureTrack() {
+      const padding = parseFloat(getComputedStyle(nav).paddingLeft);
+      const width = Math.max(1, nav.clientWidth - 2 * padding);
+      const height = Math.max(1, nav.clientHeight - 2 * padding);
+      track = { padding, width, height, length: 2 * (width + height) };
+    }
+
+    function pointAlongTrack(distance) {
+      const { width, height } = track;
+      if (distance < width) return [distance, 0];
+      if (distance < width + height) return [width, distance - width];
+      if (distance < 2 * width + height) return [2 * width + height - distance, height];
+      return [0, track.length - distance];
+    }
+
+    function placeLink(link, x, y) {
+      const { padding, width, height } = track;
+      // Percentages use each link's own size, so both links reach the same inset.
+      const offsetX = -100 * x / width;
+      const offsetY = -100 * y / height;
+      link.style.transform = `translate(${padding + x}px, ${padding + y}px) translate(${offsetX}%, ${offsetY}%)`;
+    }
+
+    function draw() {
+      const distance = track.width / 2 + progress * track.length;
+      const [x, y] = pointAlongTrack(distance % track.length);
+      placeLink(legibility, x, y);
+      placeLink(dressing, track.width - x, track.height - y);
+    }
+
+    function animate(time) {
+      if (lastTime !== undefined) {
+        const seconds = Math.min(time - lastTime, 50) / 1000;
+        progress = (progress + seconds * pixelsPerSecond / track.length) % 1;
+      }
+      lastTime = time;
+      draw();
+      frame = requestAnimationFrame(animate);
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      measureTrack();
+      draw();
+    });
+
+    function updateMotion() {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      lastTime = undefined;
+      nav.toggleAttribute('data-animated', !reducedMotion.matches);
+
+      if (reducedMotion.matches) {
+        legibility.style.removeProperty('transform');
+        dressing.style.removeProperty('transform');
+        return;
+      }
+
+      measureTrack();
+      draw();
+      resizeObserver.observe(nav);
+      frame = requestAnimationFrame(animate);
+    }
+
+    reducedMotion.addEventListener('change', updateMotion);
+    updateMotion();
+  </script>
+</body>
+</html>
