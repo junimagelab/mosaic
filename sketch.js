@@ -25,9 +25,8 @@ let uiPanel;
 const UI_DESIGN_HEIGHT = 950;
 
 function updateUiScale() {
-  // No transform — UI stays at its natural size.
-  // On short screens the bottom UI elements simply go off-screen,
-  // but the canvas text position stays perfectly stable.
+  const uiScale = Math.min(1, windowHeight / UI_DESIGN_HEIGHT);
+  uiPanel.style('transform', `scale(${uiScale})`);
 }
 
 function updateLeftUiInset() {
@@ -74,14 +73,11 @@ function setActivePresetButton(size) {
   }
 }
 
-function createPatternLayer() {
-  patternLayer = createGraphics(windowWidth, windowHeight);
-  patternLayer.pixelDensity(targetDensity);
-  patternLayer.clear();
-
-  patternLayerBack = createGraphics(windowWidth, windowHeight);
-  patternLayerBack.pixelDensity(targetDensity);
-  patternLayerBack.clear();
+function createPatternBuffer() {
+  const layer = createGraphics(windowWidth, windowHeight);
+  layer.pixelDensity(targetDensity);
+  layer.clear();
+  return layer;
 }
 
 function updateMaskPixels() {
@@ -127,11 +123,14 @@ function renderRectToLayer(r) {
 }
 
 function rerenderAllRects() {
-  if (!patternLayer) return;
+  clearTimeout(rerenderTimer);
+  rerenderTimer = null;
 
   const token = ++rerenderToken;
+  if (!patternLayer || rects.length === 0) return;
+
+  patternLayerBack ??= createPatternBuffer();
   const nextLayer = patternLayerBack;
-  if (!nextLayer) return;
   nextLayer.clear();
 
   // Chunk rendering so UI doesn't freeze with many stacked rectangles.
@@ -374,14 +373,16 @@ function setup() {
   maskG.pixelDensity(targetDensity);
 
   // offscreen layer that holds ALL persisted rectangles
-  createPatternLayer();
+  patternLayer = createPatternBuffer();
 
   // Create a wrapper for all UI elements so the layout scales on small screens
+  const existingBodyChildren = new Set(document.body.children);
   uiPanel = createDiv('');
   uiPanel.id('uiPanel');
   uiPanel.style('position', 'fixed');
   uiPanel.style('top', '0');
   uiPanel.style('left', '0');
+  uiPanel.style('width', '258px');
   uiPanel.style('transform-origin', 'top left');
   uiPanel.style('z-index', '1000');
   uiPanel.style('pointer-events', 'none');
@@ -900,10 +901,10 @@ function setup() {
   `;
   document.head.appendChild(style);
 
-  // Move all non-canvas UI elements into the scaled panel wrapper
+  // Move the controls created during setup into the scaled panel wrapper.
   const bodyChildren = [...document.body.children];
   for (const child of bodyChildren) {
-    if (child.tagName === 'CANVAS' || child.tagName === 'SCRIPT' || child === uiPanel.elt) continue;
+    if (existingBodyChildren.has(child) || child === uiPanel.elt) continue;
     uiPanel.elt.appendChild(child);
   }
   updateUiScale();
@@ -922,7 +923,9 @@ function drawChecker(x, y, w, h, tile) {
   drawPattern(null, x, y, w, h, tile);
 }
 
-function mousePressed() {
+function mousePressed(event) {
+  if (event?.target?.closest?.('.research-icon')) return;
+
   dragging = true;
   startX = mouseX;
   startY = mouseY;
@@ -970,15 +973,21 @@ function mouseReleased() {
 }
 
 function windowResized() {
-  resizeCanvas(windowWidth, windowHeight);
-  // recreate mask on resize
+  resizeCanvas(windowWidth, windowHeight, true);
+
+  // Release the old graphics from p5 before allocating new buffers.
+  maskPixels = null;
+  maskG.remove();
+  patternLayer.remove();
+  patternLayerBack?.remove();
+  patternLayerBack = null;
+
   maskG = createGraphics(windowWidth, windowHeight);
   maskG.pixelDensity(targetDensity);
-  createPatternLayer();
+  patternLayer = createPatternBuffer();
+  updateUiScale();
+  updateLeftUiInset();
   createMask(true);
-  updateUiScale();       // apply scale transform first
-  updateLeftUiInset();   // then measure actual visual right edge
-  redraw();
 }
 
 function createMask(immediate = false) {

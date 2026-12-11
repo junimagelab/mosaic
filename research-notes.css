@@ -1,0 +1,279 @@
+:root {
+  --gutter: 15px;
+  background: #fdfdfd;
+  color: #404040;
+  font: 14px/20px "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: var(--gutter) var(--gutter) 16px;
+}
+
+h1, h2, h3, p, figure, dl, dd {
+  margin: 0;
+}
+
+h1, h2, h3 {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+h1, h2 {
+  font-weight: 400;
+}
+
+a {
+  color: inherit;
+}
+
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+}
+
+.notes-header {
+  margin-bottom: 36px;
+}
+
+.project-details {
+  grid-column: 1 / span 3;
+}
+
+.project-details p {
+  margin-top: 20px;
+}
+
+.project-details,
+.notes-header h1,
+.research-question {
+  grid-row: 1;
+}
+
+.notes-header h1,
+.notes-section h2 {
+  grid-column: 4 / span 3;
+}
+
+.research-question {
+  grid-column: 7 / span 4;
+}
+
+.notes-content {
+  grid-column: 7 / -1;
+  min-width: 0;
+}
+
+.notes-section + .notes-section {
+  margin-top: 80px;
+}
+
+.notes-content p + p {
+  margin-top: 20px;
+}
+
+.translation {
+  margin-top: 16px;
+  color: #a6a6a6;
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.notes-part + .notes-part {
+  margin-top: 26px;
+}
+
+.experiments .notes-part + .notes-part {
+  margin-top: 56px;
+}
+
+.notes-content img,
+.notes-content video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.notes-content video {
+  background: #fdfdfd;
+}
+
+figcaption {
+  margin-top: 9px;
+  color: #888;
+  font-size: 11.5px;
+  font-style: italic;
+  line-height: 13px;
+  text-align: center;
+}
+
+.figure-grid {
+  display: grid;
+  gap: 48px var(--gutter);
+  align-items: start;
+}
+
+.intro-figures {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.intro-figures figure:nth-child(2) {
+  grid-column: span 2;
+}
+
+.columns-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.columns-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.columns-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.half-width {
+  width: calc((100% - var(--gutter)) / 2);
+}
+
+.third-width {
+  width: calc((100% - 2 * var(--gutter)) / 3);
+}
+
+.quarter-width {
+  width: calc((100% - 3 * var(--gutter)) / 4);
+}
+
+.notes-content :is(p, .translation) + :is(figure, .figure-grid) {
+  margin-top: 16px;
+}
+
+:is(.notes-content, .notes-part) > figure + figure,
+.notes-content figure + .figure-grid,
+.notes-content .figure-grid + p {
+  margin-top: 50px;
+}
+
+.participant-figures img {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.sentence-figures img {
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+}
+
+.notes-footer {
+  margin-top: 104px;
+  font-style: italic;
+}
+
+.notes-footer::before {
+  content: "";
+  grid-column: 1 / span 4;
+  border-top: 1px solid #ddd;
+}
+
+.figure-credits {
+  display: grid;
+  grid-column: 5 / -1;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0 var(--gutter);
+}
+
+.figure-credits dt {
+  grid-column: 1 / span 2;
+}
+
+.figure-credits dd {
+  grid-column: 3 / -1;
+  overflow-wrap: anywhere;
+}
+
+.figure-credits :is(dt, dd):first-of-type {
+  border-top: 1px solid #ddd;
+  padding-top: 8px;
+}
+
+@media (max-width: 1000px) {
+  .notes-section h2 {
+    grid-column: 1 / span 4;
+  }
+
+  .notes-content {
+    grid-column: 5 / -1;
+  }
+
+  .project-details {
+    grid-column: 1 / span 4;
+    margin-bottom: 12px;
+  }
+
+  .notes-header h1 {
+    grid-column: 5 / span 4;
+  }
+
+  .research-question {
+    grid-column: 9 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding-bottom: 36px;
+  }
+
+  .notes-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+
+  .notes-grid > *,
+  .notes-section h2,
+  .notes-header h1 {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .notes-section + .notes-section {
+    margin-top: 48px;
+  }
+
+  .experiments .notes-part + .notes-part,
+  :is(.notes-content, .notes-part) > figure + figure,
+  .notes-content figure + .figure-grid,
+  .notes-content .figure-grid + p {
+    margin-top: 32px;
+  }
+
+  .columns-3,
+  .columns-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .columns-5 {
+    column-gap: 5px;
+  }
+
+  .half-width,
+  .third-width {
+    width: 100%;
+  }
+
+  .quarter-width {
+    width: 50%;
+  }
+
+  .notes-footer {
+    margin-top: 56px;
+  }
+
+  .notes-footer::before {
+    display: none;
+  }
+}

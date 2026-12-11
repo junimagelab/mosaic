@@ -6,3 +6,23 @@ html, body {
 canvas {
   display: block;
 }
+
+.research-icon {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: block;
+  width: 96.6px;
+  height: 96.6px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.research-icon:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.research-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
